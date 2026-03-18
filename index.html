@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>悟空俄罗斯方块</title>
     <style>
         * {
@@ -12,151 +12,230 @@
             -webkit-touch-callout: none;
             -webkit-user-select: none;
             user-select: none;
+            touch-action: manipulation;
+        }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
         }
         body {
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            font-family: 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             color: #fff;
-            overflow: hidden;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         }
-        .game-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        
+        /* 顶部区域 */
+        .top-area {
             width: 100%;
-            max-width: 400px;
-            padding: 10px;
+            padding: 8px 10px;
+            flex-shrink: 0;
+        }
+        .title {
+            text-align: center;
+            font-size: 18px;
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff;
+            margin-bottom: 8px;
         }
         .header {
             display: flex;
             justify-content: space-between;
-            width: 100%;
-            margin-bottom: 10px;
-            gap: 10px;
+            gap: 8px;
         }
         .info-box {
             background: rgba(0,0,0,0.5);
             border-radius: 8px;
-            padding: 8px 12px;
+            padding: 6px 10px;
             border: 2px solid #0ff;
             text-align: center;
             flex: 1;
         }
         .info-box h3 {
             color: #0ff;
-            font-size: 12px;
-            margin-bottom: 4px;
+            font-size: 11px;
+            margin-bottom: 2px;
         }
         .info-box .value {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
         }
-        .title {
-            text-align: center;
-            font-size: 20px;
-            color: #0ff;
-            text-shadow: 0 0 10px #0ff;
-            margin-bottom: 10px;
+        
+        /* 游戏区域 */
+        .game-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-height: 0;
+            padding: 5px;
         }
         .main-board {
             background: rgba(0,0,0,0.5);
-            border-radius: 10px;
-            padding: 10px;
-            box-shadow: 0 0 30px rgba(0,255,255,0.3);
+            border-radius: 8px;
+            padding: 5px;
+            box-shadow: 0 0 20px rgba(0,255,255,0.3);
         }
         #gameCanvas {
-            border: 3px solid #0ff;
-            border-radius: 5px;
+            border: 2px solid #0ff;
+            border-radius: 4px;
             display: block;
         }
-        .next-preview {
+        .side-info {
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 10px;
-            margin-top: 10px;
+        }
+        .next-box {
             background: rgba(0,0,0,0.5);
             border-radius: 8px;
-            padding: 8px 15px;
+            padding: 8px;
             border: 2px solid #0ff;
+            text-align: center;
         }
-        .next-preview span {
+        .next-box span {
             color: #0ff;
-            font-size: 14px;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 5px;
         }
         #nextCanvas {
-            border: 2px solid #0ff;
-            border-radius: 5px;
+            border: 1px solid #0ff;
+            border-radius: 4px;
         }
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 15px;
-            width: 100%;
-            max-width: 280px;
-        }
-        .control-btn {
+        .side-btn {
             background: rgba(0,255,255,0.2);
             border: 2px solid #0ff;
-            border-radius: 10px;
-            padding: 15px;
-            font-size: 24px;
+            border-radius: 8px;
+            padding: 10px 8px;
+            font-size: 12px;
             color: #fff;
+            text-align: center;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .side-btn:active {
+            background: rgba(0,255,255,0.5);
+        }
+        
+        /* 控制区域 - 大按钮 */
+        .controls-area {
+            width: 100%;
+            padding: 10px;
+            flex-shrink: 0;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+        }
+        
+        /* 左侧方向键 */
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 5px;
+            width: 150px;
+        }
+        .dpad-btn {
+            background: rgba(0,255,255,0.15);
+            border: 2px solid #0ff;
+            border-radius: 12px;
+            font-size: 28px;
+            color: #fff;
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: all 0.1s;
+            height: 55px;
+            cursor: pointer;
             -webkit-tap-highlight-color: transparent;
         }
-        .control-btn:active {
+        .dpad-btn:active {
             background: rgba(0,255,255,0.5);
             transform: scale(0.95);
         }
-        .control-btn.wide {
-            grid-column: span 3;
-        }
-        .control-btn.rotate {
+        .dpad-btn.up {
             grid-column: 2;
+            grid-row: 1;
         }
-        .bottom-controls {
+        .dpad-btn.left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+        .dpad-btn.down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+        .dpad-btn.right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+        
+        /* 右侧动作键 */
+        .action-btns {
             display: flex;
+            flex-direction: column;
             gap: 10px;
-            margin-top: 10px;
-            width: 100%;
-            max-width: 280px;
         }
-        .bottom-controls .control-btn {
-            flex: 1;
-            padding: 12px;
+        .action-btn {
+            background: rgba(255,100,100,0.3);
+            border: 2px solid #f66;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
             font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
         }
+        .action-btn:active {
+            background: rgba(255,100,100,0.6);
+            transform: scale(0.95);
+        }
+        .action-btn.rotate {
+            background: rgba(100,255,100,0.3);
+            border-color: #6f6;
+        }
+        .action-btn.rotate:active {
+            background: rgba(100,255,100,0.6);
+        }
+        
+        /* 游戏结束 */
         .game-over {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             background: rgba(0,0,0,0.95);
-            padding: 30px;
+            padding: 25px;
             border-radius: 15px;
             text-align: center;
             border: 3px solid #f00;
             display: none;
             z-index: 100;
+            min-width: 250px;
         }
         .game-over h2 {
             color: #f00;
             margin-bottom: 15px;
-            font-size: 24px;
+            font-size: 22px;
         }
         .game-over p {
             margin-bottom: 20px;
-            font-size: 18px;
+            font-size: 16px;
         }
         .game-over button {
             background: #0ff;
@@ -168,26 +247,29 @@
             color: #000;
             font-weight: bold;
         }
-        @media (min-width: 600px) {
-            .game-wrapper {
-                max-width: 500px;
-            }
-            .controls {
-                max-width: 320px;
-            }
-            .bottom-controls {
-                max-width: 320px;
-            }
-            .control-btn {
-                padding: 20px;
-                font-size: 28px;
-            }
+        
+        /* PC端样式 */
+        @media (min-width: 600px) and (min-height: 700px) {
+            .title { font-size: 24px; }
+            .info-box { padding: 10px 15px; }
+            .info-box h3 { font-size: 14px; }
+            .info-box .value { font-size: 24px; }
+            .dpad { width: 180px; }
+            .dpad-btn { height: 65px; font-size: 32px; }
+            .action-btn { width: 80px; height: 80px; font-size: 16px; }
+        }
+        
+        /* 横屏提示 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .controls-area { padding: 5px; }
+            .dpad-btn { height: 45px; }
+            .action-btn { width: 55px; height: 55px; font-size: 12px; }
         }
     </style>
 </head>
 <body>
-    <div class="game-wrapper">
-        <div class="title">悟空俄罗斯方块</div>
+    <div class="top-area">
+        <div class="title">🐵 悟空俄罗斯方块</div>
         <div class="header">
             <div class="info-box">
                 <h3>分数</h3>
@@ -202,24 +284,36 @@
                 <div class="value" id="lines">0</div>
             </div>
         </div>
+    </div>
+    
+    <div class="game-area">
         <div class="main-board">
             <canvas id="gameCanvas"></canvas>
         </div>
-        <div class="next-preview">
-            <span>下一个:</span>
-            <canvas id="nextCanvas" width="80" height="80"></canvas>
-        </div>
-        <div class="controls">
-            <div class="control-btn" id="btnLeft">&#9664;</div>
-            <div class="control-btn rotate" id="btnRotate">&#8635;</div>
-            <div class="control-btn" id="btnRight">&#9654;</div>
-            <div class="control-btn wide" id="btnDown">&#9660; 下落</div>
-        </div>
-        <div class="bottom-controls">
-            <div class="control-btn" id="btnDrop">直接落底</div>
-            <div class="control-btn" id="btnPause">暂停</div>
+        <div class="side-info">
+            <div class="next-box">
+                <span>下一个</span>
+                <canvas id="nextCanvas" width="60" height="60"></canvas>
+            </div>
+            <div class="side-btn" id="btnPause">暂停</div>
         </div>
     </div>
+    
+    <div class="controls-area">
+        <div class="controls">
+            <div class="dpad">
+                <div class="dpad-btn up" id="btnRotate">🔄</div>
+                <div class="dpad-btn left" id="btnLeft">◀</div>
+                <div class="dpad-btn down" id="btnDown">▼</div>
+                <div class="dpad-btn right" id="btnRight">▶</div>
+            </div>
+            <div class="action-btns">
+                <div class="action-btn rotate" id="btnRotate2">旋转</div>
+                <div class="action-btn" id="btnDrop">落底</div>
+            </div>
+        </div>
+    </div>
+    
     <div class="game-over" id="gameOver">
         <h2>游戏结束!</h2>
         <p>最终分数: <span id="finalScore">0</span></p>
@@ -232,19 +326,26 @@
         const nextCanvas = document.getElementById('nextCanvas');
         const nextCtx = nextCanvas.getContext('2d');
         
-        // 响应式画布大小
-        function resizeCanvas() {
-            const maxWidth = Math.min(window.innerWidth - 40, 300);
-            const blockSize = Math.floor(maxWidth / 10);
-            canvas.width = blockSize * 10;
-            canvas.height = blockSize * 20;
-            window.BLOCK_SIZE = blockSize;
-            if (currentPiece) draw();
-        }
-        
         const COLS = 10;
         const ROWS = 20;
-        let BLOCK_SIZE = 30;
+        
+        // 响应式画布大小
+        function resizeCanvas() {
+            const gameArea = document.querySelector('.game-area');
+            const availableHeight = gameArea.clientHeight - 20;
+            const availableWidth = window.innerWidth - 120;
+            
+            // 计算最佳方块大小
+            const maxBlockByHeight = Math.floor(availableHeight / ROWS);
+            const maxBlockByWidth = Math.floor(availableWidth / COLS);
+            const blockSize = Math.min(maxBlockByHeight, maxBlockByWidth, 25);
+            
+            canvas.width = blockSize * COLS;
+            canvas.height = blockSize * ROWS;
+            window.BLOCK_SIZE = blockSize;
+            
+            if (currentPiece) draw();
+        }
         
         const COLORS = [
             null,
@@ -302,7 +403,7 @@
         }
         
         function drawBoard() {
-            const size = window.BLOCK_SIZE || BLOCK_SIZE;
+            const size = window.BLOCK_SIZE || 20;
             ctx.fillStyle = '#0a0a1a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
@@ -319,7 +420,7 @@
         
         function drawPiece() {
             if (!currentPiece) return;
-            const size = window.BLOCK_SIZE || BLOCK_SIZE;
+            const size = window.BLOCK_SIZE || 20;
             
             // Ghost piece
             let ghostY = currentPiece.y;
@@ -344,14 +445,14 @@
         
         function drawNext() {
             nextCtx.fillStyle = '#0a0a1a';
-            nextCtx.fillRect(0, 0, 80, 80);
+            nextCtx.fillRect(0, 0, 60, 60);
             const offsetX = (4 - nextPiece.shape[0].length) / 2;
             const offsetY = (4 - nextPiece.shape.length) / 2;
             nextPiece.shape.forEach((row, r) => {
                 row.forEach((val, c) => {
                     if (val) {
                         nextCtx.fillStyle = COLORS[val];
-                        nextCtx.fillRect((c + offsetX) * 20 + 2, (r + offsetY) * 20 + 2, 18, 18);
+                        nextCtx.fillRect((c + offsetX) * 15 + 1, (r + offsetY) * 15 + 1, 13, 13);
                     }
                 });
             });
@@ -407,7 +508,18 @@
             );
             const prev = currentPiece.shape;
             currentPiece.shape = rotated;
-            if (collision(currentPiece)) currentPiece.shape = prev;
+            
+            // Wall kick
+            if (collision(currentPiece)) {
+                currentPiece.x--;
+                if (collision(currentPiece)) {
+                    currentPiece.x += 2;
+                    if (collision(currentPiece)) {
+                        currentPiece.x--;
+                        currentPiece.shape = prev;
+                    }
+                }
+            }
         }
         
         function moveDown() {
@@ -471,15 +583,20 @@
         }
         
         function init() {
-            resizeCanvas();
             createBoard();
             score = 0; level = 1; lines = 0;
             isPaused = false; isGameOver = false;
             updateUI();
             currentPiece = randomPiece();
             nextPiece = randomPiece();
-            drawNext();
-            draw();
+            
+            // 延迟resize确保DOM ready
+            setTimeout(() => {
+                resizeCanvas();
+                drawNext();
+                draw();
+            }, 100);
+            
             if (gameLoop) clearInterval(gameLoop);
             gameLoop = setInterval(update, 1000);
         }
@@ -487,46 +604,96 @@
         // 键盘控制
         document.addEventListener('keydown', e => {
             if (isGameOver) return;
+            if (isPaused && e.key !== 'p' && e.key !== 'P') return;
             switch(e.key) {
                 case 'ArrowLeft': moveLeft(); break;
                 case 'ArrowRight': moveRight(); break;
                 case 'ArrowDown': moveDown(); score++; updateUI(); break;
                 case 'ArrowUp': rotate(); break;
                 case ' ': hardDrop(); break;
-                case 'p': case 'P': isPaused = !isPaused; break;
+                case 'p': case 'P': togglePause(); break;
             }
             draw();
         });
         
-        // 触摸控制
-        function addTouchControl(id, action) {
+        // 触摸控制 - 防止重复触发
+        function addTouchControl(id, action, repeat = false) {
             const btn = document.getElementById(id);
+            if (!btn) return;
+            
+            let intervalId = null;
+            
+            const doAction = () => {
+                if (!isGameOver && !isPaused) {
+                    action();
+                    draw();
+                }
+            };
+            
             btn.addEventListener('touchstart', e => {
                 e.preventDefault();
-                if (!isGameOver && !isPaused) { action(); draw(); }
+                doAction();
+                if (repeat) {
+                    intervalId = setInterval(doAction, 100);
+                }
+            }, { passive: false });
+            
+            btn.addEventListener('touchend', e => {
+                e.preventDefault();
+                if (intervalId) {
+                    clearInterval(intervalId);
+                    intervalId = null;
+                }
+            }, { passive: false });
+            
+            btn.addEventListener('touchcancel', () => {
+                if (intervalId) {
+                    clearInterval(intervalId);
+                    intervalId = null;
+                }
             });
+            
+            // PC click
             btn.addEventListener('click', e => {
-                if (!isGameOver && !isPaused) { action(); draw(); }
+                if (e.pointerType !== 'touch') {
+                    doAction();
+                }
             });
         }
         
-        addTouchControl('btnLeft', moveLeft);
-        addTouchControl('btnRight', moveRight);
-        addTouchControl('btnRotate', rotate);
-        addTouchControl('btnDown', () => { moveDown(); score++; updateUI(); });
-        addTouchControl('btnDrop', hardDrop);
-        
-        document.getElementById('btnPause').addEventListener('click', () => {
+        function togglePause() {
             isPaused = !isPaused;
             document.getElementById('btnPause').textContent = isPaused ? '继续' : '暂停';
+        }
+        
+        addTouchControl('btnLeft', moveLeft, true);
+        addTouchControl('btnRight', moveRight, true);
+        addTouchControl('btnRotate', rotate);
+        addTouchControl('btnRotate2', rotate);
+        addTouchControl('btnDown', () => { moveDown(); score++; updateUI(); }, true);
+        addTouchControl('btnDrop', hardDrop);
+        
+        document.getElementById('btnPause').addEventListener('touchstart', e => {
+            e.preventDefault();
+            togglePause();
+        }, { passive: false });
+        document.getElementById('btnPause').addEventListener('click', togglePause);
+        
+        // 窗口大小变化
+        window.addEventListener('resize', () => {
+            setTimeout(resizeCanvas, 100);
         });
         
-        window.addEventListener('resize', resizeCanvas);
+        // 禁止页面滚动
+        document.addEventListener('touchmove', e => {
+            e.preventDefault();
+        }, { passive: false });
         
         // 速度调整
-        setInterval(() => {
+        let speedInterval = setInterval(() => {
             if (gameLoop) clearInterval(gameLoop);
-            gameLoop = setInterval(update, Math.max(100, 1000 - (level - 1) * 100));
+            const speed = Math.max(100, 1000 - (level - 1) * 100);
+            gameLoop = setInterval(update, speed);
         }, 1000);
         
         init();
